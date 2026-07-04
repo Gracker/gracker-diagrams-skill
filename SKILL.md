@@ -2,7 +2,7 @@
 name: gracker-diagrams
 description: >-
   Generate architecture diagrams, Mermaid-to-image redraws, and technical infographics.
-  Three modes:
+  Four modes:
   (1) Whiteboard architecture — Excalidraw-like hand-drawn visual abstracts with
   low-saturation pastel accents, thick black outlines, orthogonal arrows, and
   optional Perfetto-style timeline tracks.
@@ -14,6 +14,9 @@ description: >-
   with hand-drawn connecting lines, minimal icons, warm cream paper. Optimized for
   technical content with rich detail.
   Trigger: gracker图, 技术信息图, 调研图, 深度信息图, 技术长图.
+  (4) Gracker Xiaohongshu infographic — same Gracker visual language, split into
+  two compact social-network cards for mobile reading without zooming.
+  Trigger: 小红书风格, 小红书图, xhs, 社交图, 双图, 轮播图.
 ---
 
 # Gracker Diagrams
@@ -31,6 +34,12 @@ description: >-
 
 只有完成以上文件后，才能进入交付或可选渲染。如果内容很长，Skill 负责筛选高价值信息，而不是由临场 prompt 任意压缩。
 
+## 渲染硬约束
+
+如果用户要求“画图 / 出图 / 渲染 / 生成 PNG / Mermaid 转图”，最终成品必须调用 `image_generate`，使用当前 Hermes 图像配置的 GPT Image 2（`image_gen.provider: fal`, `image_gen.model: fal-ai/gpt-image-2`）。`prompts/infographic.md` 只是中间产物，不是最终交付图。
+
+禁止用本地 HTML、SVG、Mermaid 截图、浏览器截图、ASCII 或低质本地生成代替最终图片。缺少 GPT Image 2 后端凭证时，明确报告缺失配置，不要降级糊弄。
+
 ## 风格路由
 
 根据用户意图选择风格：
@@ -40,6 +49,7 @@ description: >-
 | **白板架构图**（默认） | 架构图、系统图、模块关系、Mermaid 转图、流程图、时序图、白板图、画图 | 系统拆解、组件关系、渲染管线、请求链路 |
 | **马卡龙信息图** | 信息图、infographic、单页摘要、竖屏图、长图、知识总结图、框架图、Skill 概览图 | 知识体系总结、方法论概览、Skill 框架、文章摘要 |
 | **Gracker 信息图** | gracker图、技术信息图、调研图、深度信息图、技术长图 | 技术调研摘要、深度内容可视化、高文字密度技术长图 |
+| **Gracker 小红书风格** | 小红书风格、小红书图、xhs、社交图、双图、轮播图 | 把高密度 Gracker 长图拆成两张移动端可读的社交网络图片 |
 
 判断不了的默认走白板架构图。
 
@@ -268,6 +278,63 @@ description: >-
 - 竖屏比例
 
 不满足就改 prompt，重试 1 次。
+
+---
+
+## 风格 D：Gracker 小红书风格
+
+先读：
+- `references/xiaohongshu-style-guide.md`
+- `references/xiaohongshu-prompt-template.md`
+
+### 输出流程
+
+与风格 A 共享步骤 1-4（建目录 → 保存原始内容 → 分析信息结构 → 生成结构化内容），但后续步骤有差异：
+
+#### 5. 选布局（小红书适配）
+
+- 默认拆成两张连续图片：`01/02` 和 `02/02`
+- 单张优先社交网络竖图（建议 `1080x1440` 或相近 3:4 竖屏），禁止再做超长图
+- 两张图标题必须有明确逻辑：编号、上下篇、好消息/市场担忧、结论/验证点等
+- 标题体系固定为“小系列名 + 单独页码角标 + 每张不同主标题 + 可选副标题”；不要把 `01/02`、`02/02` 写进主标题
+- 两张图可以共享小系列名，但主标题必须各自承担不同信息功能，避免重复喊同一句标题
+- 信息不缩水：把同一主题的完整内容分配到两张图，而不是删掉细节
+- 每张图都要独立可读：保留主题标题、页码、关键来源或限制说明
+
+#### 6. 生成 prompt
+
+基于 `references/xiaohongshu-prompt-template.md` 生成。
+
+必须在 `prompts/infographic.md` 中写完整双图 prompt pack；需要更细时可额外写：
+- `prompts/xiaohongshu-01.md`
+- `prompts/xiaohongshu-02.md`
+
+核心风格硬约束（已在模板中，不需重复）：
+- 继承 Gracker 信息图：暖奶油纸底、自然色块、无卡片框、少图标、文字优先
+- 两张图是一组轮播，而不是把长图机械裁成两半
+- 单张文字密度仍然高，但正文必须比长图更大、更易读
+- 每张图只能承载一半左右的信息结构，避免用户在小红书上手动放大
+
+#### 7. 交付或可选渲染
+
+默认交付 prompt pack。若用户要求成图，必须渲染两张最终图片；不要只交付第一张。
+
+建议输出约束：
+- `size`: `1080x1440`
+- `filenames`: `<slug>-xhs-01.png`, `<slug>-xhs-02.png`
+
+#### 8. 验收
+
+- 两张图同一视觉系统，标题逻辑清楚，页码清楚
+- 页码只出现一次，作为角标或页眉标记；主标题里不得重复页码
+- 两张图主标题不重复，应该形成“事实 / 原因”“发生了什么 / 为什么重要”“上 / 下”等承接关系
+- 单张图不是长图，移动端无需放大即可阅读主要文字
+- 两张合起来覆盖原始结构和关键细节，没有为了排版删掉核心内容
+- 没有卡片框、气泡框、虚线框
+- 背景色自然过渡区分模块
+- 图标少，文字为主
+- 如有底部总结，必须是正向短句，且未使用“不是 X，而是 Y”式反差句
+- 需要重试时最多重试 1 次，并明确改动目标
 
 以下情况不要硬套：
 - 数据图表、折线图、柱状图，用 vega / data visualization 工具
