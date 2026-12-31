@@ -1,27 +1,23 @@
 ---
 name: gracker-diagrams
 description: >-
-  Generate architecture diagrams, Mermaid-to-image redraws, and technical infographics.
-  Four modes:
-  (1) Whiteboard architecture — Excalidraw-like hand-drawn visual abstracts with
-  low-saturation pastel accents, thick black outlines, orthogonal arrows, and
-  optional Perfetto-style timeline tracks.
+  Generate diagrams, infographics and mobile quote posters. Five modes:
+  (1) Whiteboard architecture — hand-drawn systems, flows and Perfetto-style timelines.
   Trigger: 画图, 架构图, 系统图, 模块关系, Mermaid 转图, 流程图, 时序图, 白板图.
-  (2) Macaron infographic — hand-drawn educational infographic on warm cream
-  paper with pastel rounded cards, wavy arrows, cartoon icons, vertical layout, and optional bottom summary.
+  (2) Macaron infographic — educational posters with pastel cards and cartoon icons.
   Trigger: 信息图, infographic, 单页摘要, 竖屏图, 长图, 知识总结图, 框架图, Skill 概览图.
-  (3) Gracker infographic — no card borders, high text density, background color zones
-  with hand-drawn connecting lines, minimal icons, warm cream paper. Optimized for
-  technical content with rich detail.
+  (3) Gracker infographic — dense technical content on borderless color zones.
   Trigger: gracker图, 技术信息图, 调研图, 深度信息图, 技术长图.
   (4) Gracker Xiaohongshu infographic — same Gracker visual language, split into
   two compact social-network cards for mobile reading without zooming.
   Trigger: 小红书风格, 小红书图, xhs, 社交图, 双图, 轮播图.
+  (5) Green ink quotes on woven paper, with optional hand-drawn scene vignettes.
+  Trigger: 绿墨纸纹, 绿字语录, 台词海报, 文戏语录图, 线描语录.
 ---
 
 # Gracker Diagrams
 
-默认目标：**低压感、高解释力、强结构化**，视觉克制但信息扎实。采用“先结构化内容，再生成视觉 prompt，最后按需渲染”的流程，把风格固定成 Gracker 偏好的技术手绘风。
+技术图沿用 Gracker 手绘风。语录海报走风格 E，保留原句与停顿，跳过信息图的标题、模块和章节分页规则。
 
 ## 强制执行原则
 
@@ -109,7 +105,7 @@ Card 02:
 
 ## 渲染硬约束
 
-如果用户要求“画图 / 出图 / 渲染 / 生成 PNG / Mermaid 转图”，最终成品必须调用 `image_generate`，使用当前 Hermes 图像配置的 GPT Image 2（`image_gen.provider: fal`, `image_gen.model: fal-ai/gpt-image-2`）。`prompts/infographic.md` 只是中间产物，不是最终交付图。
+用户要求成图时，在 Codex 调用内置 `image_gen`，在 Hermes 沿用 `image_generate` 的 GPT Image 2 配置（`image_gen.provider: fal`, `image_gen.model: fal-ai/gpt-image-2`）。用户指定工具时优先遵循。仅要求提示词时交付 prompt pack。
 
 禁止用本地 HTML、SVG、Mermaid 截图、浏览器截图、ASCII 或低质本地生成代替最终图片。缺少 GPT Image 2 后端凭证时，明确报告缺失配置，不要降级糊弄。
 
@@ -123,6 +119,7 @@ Card 02:
 | **马卡龙信息图** | 信息图、infographic、单页摘要、竖屏图、长图、知识总结图、框架图、Skill 概览图 | 知识体系总结、方法论概览、Skill 框架、文章摘要 |
 | **Gracker 信息图** | gracker图、技术信息图、调研图、深度信息图、技术长图 | 技术调研摘要、深度内容可视化、高文字密度技术长图 |
 | **Gracker 小红书风格** | 小红书风格、小红书图、xhs、社交图、双图、轮播图 | 把高密度 Gracker 长图拆成两张移动端可读的社交网络图片 |
+| **绿墨纸纹语录** | 绿墨纸纹、绿字语录、台词海报、文戏语录图、线描语录 | 手机阅读的摘句、独白或对白，一段一张，可配右上角手绘场景 |
 
 判断不了的默认走白板架构图。
 
@@ -435,6 +432,12 @@ Card 02:
 - 数据图表、折线图、柱状图，用 vega / data visualization 工具
 - UML、ER 这类严格工程图，优先 mermaid / graphviz
 - 只想要快速可维护，不关心视觉，直接 mermaid
+
+## 风格 E：绿墨纸纹语录
+
+先读 [排版与验收](references/green-ink-style-guide.md) 和 [提示词模板](references/green-ink-prompt-template.md)。用户提供的绿字纸纹样图优先于“竖屏图、轮播图”等通用触发词。
+
+沿用五份中间文件。逐段核对来源与署名，按语气断行，统一宽度，长段增高。系列先生成一张，逐字和手机预览都通过后再做其余图片。用户要求亲自确认时等其确认。
 
 ## 输出总结格式
 
